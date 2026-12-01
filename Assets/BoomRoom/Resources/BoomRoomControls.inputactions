@@ -1,0 +1,356 @@
+{
+    "name":  "BoomRoomControls",
+    "maps":  [
+                 {
+                     "name":  "Gameplay",
+                     "id":  "b00b0000-0000-4000-8000-000000000001",
+                     "actions":  [
+                                     {
+                                         "name":  "HeadPosition",
+                                         "type":  "Value",
+                                         "id":  "b00b0000-0000-4000-8000-000000000100",
+                                         "expectedControlType":  "Vector3",
+                                         "processors":  "",
+                                         "interactions":  "",
+                                         "initialStateCheck":  true
+                                     },
+                                     {
+                                         "name":  "HeadRotation",
+                                         "type":  "Value",
+                                         "id":  "b00b0000-0000-4000-8000-000000000101",
+                                         "expectedControlType":  "Quaternion",
+                                         "processors":  "",
+                                         "interactions":  "",
+                                         "initialStateCheck":  true
+                                     },
+                                     {
+                                         "name":  "HeadTracked",
+                                         "type":  "Button",
+                                         "id":  "b00b0000-0000-4000-8000-000000000102",
+                                         "expectedControlType":  "Button",
+                                         "processors":  "",
+                                         "interactions":  "",
+                                         "initialStateCheck":  true
+                                     },
+                                     {
+                                         "name":  "LeftPosition",
+                                         "type":  "Value",
+                                         "id":  "b00b0000-0000-4000-8000-000000000103",
+                                         "expectedControlType":  "Vector3",
+                                         "processors":  "",
+                                         "interactions":  "",
+                                         "initialStateCheck":  true
+                                     },
+                                     {
+                                         "name":  "LeftRotation",
+                                         "type":  "Value",
+                                         "id":  "b00b0000-0000-4000-8000-000000000104",
+                                         "expectedControlType":  "Quaternion",
+                                         "processors":  "",
+                                         "interactions":  "",
+                                         "initialStateCheck":  true
+                                     },
+                                     {
+                                         "name":  "LeftTracked",
+                                         "type":  "Button",
+                                         "id":  "b00b0000-0000-4000-8000-000000000105",
+                                         "expectedControlType":  "Button",
+                                         "processors":  "",
+                                         "interactions":  "",
+                                         "initialStateCheck":  true
+                                     },
+                                     {
+                                         "name":  "LeftTrigger",
+                                         "type":  "Button",
+                                         "id":  "b00b0000-0000-4000-8000-000000000106",
+                                         "expectedControlType":  "Button",
+                                         "processors":  "",
+                                         "interactions":  "",
+                                         "initialStateCheck":  false
+                                     },
+                                     {
+                                         "name":  "LeftGrip",
+                                         "type":  "Button",
+                                         "id":  "b00b0000-0000-4000-8000-000000000107",
+                                         "expectedControlType":  "Button",
+                                         "processors":  "",
+                                         "interactions":  "",
+                                         "initialStateCheck":  false
+                                     },
+                                     {
+                                         "name":  "LeftPrimary",
+                                         "type":  "Button",
+                                         "id":  "b00b0000-0000-4000-8000-000000000108",
+                                         "expectedControlType":  "Button",
+                                         "processors":  "",
+                                         "interactions":  "",
+                                         "initialStateCheck":  false
+                                     },
+                                     {
+                                         "name":  "LeftSecondary",
+                                         "type":  "Button",
+                                         "id":  "b00b0000-0000-4000-8000-000000000109",
+                                         "expectedControlType":  "Button",
+                                         "processors":  "",
+                                         "interactions":  "",
+                                         "initialStateCheck":  false
+                                     },
+                                     {
+                                         "name":  "RightPosition",
+                                         "type":  "Value",
+                                         "id":  "b00b0000-0000-4000-8000-000000000110",
+                                         "expectedControlType":  "Vector3",
+                                         "processors":  "",
+                                         "interactions":  "",
+                                         "initialStateCheck":  true
+                                     },
+                                     {
+                                         "name":  "RightRotation",
+                                         "type":  "Value",
+                                         "id":  "b00b0000-0000-4000-8000-000000000111",
+                                         "expectedControlType":  "Quaternion",
+                                         "processors":  "",
+                                         "interactions":  "",
+                                         "initialStateCheck":  true
+                                     },
+                                     {
+                                         "name":  "RightTracked",
+                                         "type":  "Button",
+                                         "id":  "b00b0000-0000-4000-8000-000000000112",
+                                         "expectedControlType":  "Button",
+                                         "processors":  "",
+                                         "interactions":  "",
+                                         "initialStateCheck":  true
+                                     },
+                                     {
+                                         "name":  "RightTrigger",
+                                         "type":  "Button",
+                                         "id":  "b00b0000-0000-4000-8000-000000000113",
+                                         "expectedControlType":  "Button",
+                                         "processors":  "",
+                                         "interactions":  "",
+                                         "initialStateCheck":  false
+                                     },
+                                     {
+                                         "name":  "RightGrip",
+                                         "type":  "Button",
+                                         "id":  "b00b0000-0000-4000-8000-000000000114",
+                                         "expectedControlType":  "Button",
+                                         "processors":  "",
+                                         "interactions":  "",
+                                         "initialStateCheck":  false
+                                     },
+                                     {
+                                         "name":  "RightPrimary",
+                                         "type":  "Button",
+                                         "id":  "b00b0000-0000-4000-8000-000000000115",
+                                         "expectedControlType":  "Button",
+                                         "processors":  "",
+                                         "interactions":  "",
+                                         "initialStateCheck":  false
+                                     },
+                                     {
+                                         "name":  "RightSecondary",
+                                         "type":  "Button",
+                                         "id":  "b00b0000-0000-4000-8000-000000000116",
+                                         "expectedControlType":  "Button",
+                                         "processors":  "",
+                                         "interactions":  "",
+                                         "initialStateCheck":  false
+                                     }
+                                 ],
+                     "bindings":  [
+                                      {
+                                          "name":  "",
+                                          "id":  "b00b0000-0000-4000-8000-000000000200",
+                                          "path":  "\u003cXRHMD\u003e/centerEyePosition",
+                                          "interactions":  "",
+                                          "processors":  "",
+                                          "groups":  "Quest",
+                                          "action":  "HeadPosition",
+                                          "isComposite":  false,
+                                          "isPartOfComposite":  false
+                                      },
+                                      {
+                                          "name":  "",
+                                          "id":  "b00b0000-0000-4000-8000-000000000201",
+                                          "path":  "\u003cXRHMD\u003e/centerEyeRotation",
+                                          "interactions":  "",
+                                          "processors":  "",
+                                          "groups":  "Quest",
+                                          "action":  "HeadRotation",
+                                          "isComposite":  false,
+                                          "isPartOfComposite":  false
+                                      },
+                                      {
+                                          "name":  "",
+                                          "id":  "b00b0000-0000-4000-8000-000000000202",
+                                          "path":  "\u003cXRHMD\u003e/isTracked",
+                                          "interactions":  "",
+                                          "processors":  "",
+                                          "groups":  "Quest",
+                                          "action":  "HeadTracked",
+                                          "isComposite":  false,
+                                          "isPartOfComposite":  false
+                                      },
+                                      {
+                                          "name":  "",
+                                          "id":  "b00b0000-0000-4000-8000-000000000203",
+                                          "path":  "\u003cOculusTouchController\u003e{LeftHand}/devicePosition",
+                                          "interactions":  "",
+                                          "processors":  "",
+                                          "groups":  "Quest",
+                                          "action":  "LeftPosition",
+                                          "isComposite":  false,
+                                          "isPartOfComposite":  false
+                                      },
+                                      {
+                                          "name":  "",
+                                          "id":  "b00b0000-0000-4000-8000-000000000204",
+                                          "path":  "\u003cOculusTouchController\u003e{LeftHand}/deviceRotation",
+                                          "interactions":  "",
+                                          "processors":  "",
+                                          "groups":  "Quest",
+                                          "action":  "LeftRotation",
+                                          "isComposite":  false,
+                                          "isPartOfComposite":  false
+                                      },
+                                      {
+                                          "name":  "",
+                                          "id":  "b00b0000-0000-4000-8000-000000000205",
+                                          "path":  "\u003cOculusTouchController\u003e{LeftHand}/isTracked",
+                                          "interactions":  "",
+                                          "processors":  "",
+                                          "groups":  "Quest",
+                                          "action":  "LeftTracked",
+                                          "isComposite":  false,
+                                          "isPartOfComposite":  false
+                                      },
+                                      {
+                                          "name":  "",
+                                          "id":  "b00b0000-0000-4000-8000-000000000206",
+                                          "path":  "\u003cOculusTouchController\u003e{LeftHand}/triggerPressed",
+                                          "interactions":  "",
+                                          "processors":  "",
+                                          "groups":  "Quest",
+                                          "action":  "LeftTrigger",
+                                          "isComposite":  false,
+                                          "isPartOfComposite":  false
+                                      },
+                                      {
+                                          "name":  "",
+                                          "id":  "b00b0000-0000-4000-8000-000000000207",
+                                          "path":  "\u003cOculusTouchController\u003e{LeftHand}/gripPressed",
+                                          "interactions":  "",
+                                          "processors":  "",
+                                          "groups":  "Quest",
+                                          "action":  "LeftGrip",
+                                          "isComposite":  false,
+                                          "isPartOfComposite":  false
+                                      },
+                                      {
+                                          "name":  "",
+                                          "id":  "b00b0000-0000-4000-8000-000000000208",
+                                          "path":  "\u003cOculusTouchController\u003e{LeftHand}/primaryButton",
+                                          "interactions":  "",
+                                          "processors":  "",
+                                          "groups":  "Quest",
+                                          "action":  "LeftPrimary",
+                                          "isComposite":  false,
+                                          "isPartOfComposite":  false
+                                      },
+                                      {
+                                          "name":  "",
+                                          "id":  "b00b0000-0000-4000-8000-000000000209",
+                                          "path":  "\u003cOculusTouchController\u003e{LeftHand}/secondaryButton",
+                                          "interactions":  "",
+                                          "processors":  "",
+                                          "groups":  "Quest",
+                                          "action":  "LeftSecondary",
+                                          "isComposite":  false,
+                                          "isPartOfComposite":  false
+                                      },
+                                      {
+                                          "name":  "",
+                                          "id":  "b00b0000-0000-4000-8000-000000000210",
+                                          "path":  "\u003cOculusTouchController\u003e{RightHand}/devicePosition",
+                                          "interactions":  "",
+                                          "processors":  "",
+                                          "groups":  "Quest",
+                                          "action":  "RightPosition",
+                                          "isComposite":  false,
+                                          "isPartOfComposite":  false
+                                      },
+                                      {
+                                          "name":  "",
+                                          "id":  "b00b0000-0000-4000-8000-000000000211",
+                                          "path":  "\u003cOculusTouchController\u003e{RightHand}/deviceRotation",
+                                          "interactions":  "",
+                                          "processors":  "",
+                                          "groups":  "Quest",
+                                          "action":  "RightRotation",
+                                          "isComposite":  false,
+                                          "isPartOfComposite":  false
+                                      },
+                                      {
+                                          "name":  "",
+                                          "id":  "b00b0000-0000-4000-8000-000000000212",
+                                          "path":  "\u003cOculusTouchController\u003e{RightHand}/isTracked",
+                                          "interactions":  "",
+                                          "processors":  "",
+                                          "groups":  "Quest",
+                                          "action":  "RightTracked",
+                                          "isComposite":  false,
+                                          "isPartOfComposite":  false
+                                      },
+                                      {
+                                          "name":  "",
+                                          "id":  "b00b0000-0000-4000-8000-000000000213",
+                                          "path":  "\u003cOculusTouchController\u003e{RightHand}/triggerPressed",
+                                          "interactions":  "",
+                                          "processors":  "",
+                                          "groups":  "Quest",
+                                          "action":  "RightTrigger",
+                                          "isComposite":  false,
+                                          "isPartOfComposite":  false
+                                      },
+                                      {
+                                          "name":  "",
+                                          "id":  "b00b0000-0000-4000-8000-000000000214",
+                                          "path":  "\u003cOculusTouchController\u003e{RightHand}/gripPressed",
+                                          "interactions":  "",
+                                          "processors":  "",
+                                          "groups":  "Quest",
+                                          "action":  "RightGrip",
+                                          "isComposite":  false,
+                                          "isPartOfComposite":  false
+                                      },
+                                      {
+                                          "name":  "",
+                                          "id":  "b00b0000-0000-4000-8000-000000000215",
+                                          "path":  "\u003cOculusTouchController\u003e{RightHand}/primaryButton",
+                                          "interactions":  "",
+                                          "processors":  "",
+                                          "groups":  "Quest",
+                                          "action":  "RightPrimary",
+                                          "isComposite":  false,
+                                          "isPartOfComposite":  false
+                                      },
+                                      {
+                                          "name":  "",
+                                          "id":  "b00b0000-0000-4000-8000-000000000216",
+                                          "path":  "\u003cOculusTouchController\u003e{RightHand}/secondaryButton",
+                                          "interactions":  "",
+                                          "processors":  "",
+                                          "groups":  "Quest",
+                                          "action":  "RightSecondary",
+                                          "isComposite":  false,
+                                          "isPartOfComposite":  false
+                                      }
+                                  ]
+                 }
+             ],
+    "controlSchemes":  [
+
+                       ]
+}
