@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.XR;
+using CommonUsages = UnityEngine.XR.CommonUsages;
 
 public class VRPlayer : MonoBehaviour
 {
@@ -93,9 +94,19 @@ public class VRPlayer : MonoBehaviour
 
     void UpdateHeadPose()
     {
-        if (!vrActive || !tracking || headPosition == null) return;
-        head.transform.localPosition = headPosition.ReadValue<Vector3>() + Vector3.up * heightOffset;
-        head.transform.localRotation = headRotation.ReadValue<Quaternion>();
+        if (!vrActive || !tracking) return;
+        UnityEngine.XR.InputDevice hmd = InputDevices.GetDeviceAtXRNode(XRNode.CenterEye);
+        if (!hmd.isValid) hmd = InputDevices.GetDeviceAtXRNode(XRNode.Head);
+        if (!hmd.isValid) return;
+
+        Vector3 pos;
+        Quaternion rot;
+        bool gotPos = hmd.TryGetFeatureValue(CommonUsages.centerEyePosition, out pos)
+            || hmd.TryGetFeatureValue(CommonUsages.devicePosition, out pos);
+        bool gotRot = hmd.TryGetFeatureValue(CommonUsages.centerEyeRotation, out rot)
+            || hmd.TryGetFeatureValue(CommonUsages.deviceRotation, out rot);
+        if (gotPos) head.transform.localPosition = pos + Vector3.up * heightOffset;
+        if (gotRot) head.transform.localRotation = rot;
     }
 
     void OnEnable()

@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.XR;
+using CommonUsages = UnityEngine.XR.CommonUsages;
 
 public class VRHand : MonoBehaviour
 {
@@ -51,8 +52,13 @@ public class VRHand : MonoBehaviour
             return;
         }
 
-        transform.localPosition = position.ReadValue<Vector3>() + Vector3.up * player.heightOffset;
-        transform.localRotation = rotation.ReadValue<Quaternion>();
+        UnityEngine.XR.InputDevice device = InputDevices.GetDeviceAtXRNode(side == "Left" ? XRNode.LeftHand : XRNode.RightHand);
+        Vector3 pos;
+        Quaternion rot;
+        if (device.TryGetFeatureValue(CommonUsages.devicePosition, out pos))
+            transform.localPosition = pos + Vector3.up * player.heightOffset;
+        if (device.TryGetFeatureValue(CommonUsages.deviceRotation, out rot))
+            transform.localRotation = rot;
         Vector3 tip = transform.position + transform.forward * 0.15f;
         bool hitObject = Physics.Raycast(tip, transform.forward, out RaycastHit hit, 2.5f, Physics.DefaultRaycastLayers);
         pointer.SetPosition(0, tip);

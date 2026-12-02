@@ -358,10 +358,7 @@ MonoBehaviour:
   m_ActivePlatformGuid: 
   m_AdditionalPlatformBuildSettings: []
   m_OverrideGlobalSceneList: 1
-  m_Scenes:
-  - m_enabled: 1
-    m_path: Assets/BoomRoom/Scenes/BoomRoom.unity
-    m_guid: a15a0a1b000041ea8fa1605f423da202
+  m_Scenes: []
   m_HasScriptingDefines: 1
   m_ScriptingDefines: []
   m_PlayerSettingsYaml:
@@ -393,7 +390,7 @@ MonoBehaviour:
         m_ExportAsGoogleAndroidProject: 0
         m_DebugSymbolLevel: 4
         m_DebugSymbolFormat: 5
-        m_CurrentDeploymentTargetId:
+        m_CurrentDeploymentTargetId: 1WMHHA66LP2101
         m_BuildType: 1
         m_LinkTimeOptimization: 0
         m_BuildAppBundle: 0
