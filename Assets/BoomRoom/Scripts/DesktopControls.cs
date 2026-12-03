@@ -35,8 +35,8 @@ public class DesktopControls : MonoBehaviour
         }
 
         Transform camera = player.head.transform;
-        player.leftHand.transform.SetPositionAndRotation(camera.TransformPoint(-0.4f, -0.33f, 0.45f), camera.rotation);
-        player.rightHand.transform.SetPositionAndRotation(camera.TransformPoint(0.45f, -0.34f, 0.5f), camera.rotation);
+        player.leftHand.transform.SetPositionAndRotation(camera.TransformPoint(-0.3f, -0.22f, 0.5f), camera.rotation);
+        player.rightHand.transform.SetPositionAndRotation(camera.TransformPoint(0.32f, -0.22f, 0.5f), camera.rotation);
         Ray ray = player.head.ScreenPointToRay(mouse.position.ReadValue());
         bool hitObject = Physics.Raycast(ray, out RaycastHit hit, 4f, Physics.DefaultRaycastLayers);
         Vector3 aimPoint = hitObject ? hit.point : ray.GetPoint(4f);
