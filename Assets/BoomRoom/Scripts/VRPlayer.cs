@@ -2,8 +2,8 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.XR;
-using CommonUsages = UnityEngine.XR.CommonUsages;
 
+[DefaultExecutionOrder(-100)]
 public class VRPlayer : MonoBehaviour
 {
     public Camera head;
@@ -19,22 +19,21 @@ public class VRPlayer : MonoBehaviour
     private List<XRInputSubsystem> inputs = new List<XRInputSubsystem>();
     private InputAction headPosition;
     private InputAction headRotation;
-    private InputAction headTracked;
+    private InputAction headTrackingState;
     private float nextCheck;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     static void LoadControls()
     {
-        // OpenXR needs these controls enabled before it starts the headset.
+        // Load the bindings before OpenXR starts. Enable them when the rig wakes up.
         actions = Resources.Load<InputActionAsset>("BoomRoomControls");
-        actions.Enable();
     }
 
-    void Start()
+    void Awake()
     {
-        headPosition = actions.FindAction("HeadPosition");
-        headRotation = actions.FindAction("HeadRotation");
-        headTracked = actions.FindAction("HeadTracked");
+        headPosition = actions.FindAction("HeadPosition", true);
+        headRotation = actions.FindAction("HeadRotation", true);
+        headTrackingState = actions.FindAction("HeadTrackingState", true);
         CheckHeadset();
     }
 
@@ -45,15 +44,7 @@ public class VRPlayer : MonoBehaviour
             CheckHeadset();
         }
 
-        if (vrActive)
-        {
-            tracking = headTracked.IsPressed() && Application.isFocused;
-            UpdateHeadPose();
-        }
-        else
-        {
-            tracking = true;
-        }
+        UpdateHeadPose();
     }
 
     void CheckHeadset()
@@ -94,23 +85,42 @@ public class VRPlayer : MonoBehaviour
 
     void UpdateHeadPose()
     {
-        if (!vrActive || !tracking) return;
-        UnityEngine.XR.InputDevice hmd = InputDevices.GetDeviceAtXRNode(XRNode.CenterEye);
-        if (!hmd.isValid) hmd = InputDevices.GetDeviceAtXRNode(XRNode.Head);
-        if (!hmd.isValid) return;
+        if (!vrActive)
+        {
+            tracking = true;
+            return;
+        }
 
-        Vector3 pos;
-        Quaternion rot;
-        bool gotPos = hmd.TryGetFeatureValue(CommonUsages.centerEyePosition, out pos)
-            || hmd.TryGetFeatureValue(CommonUsages.devicePosition, out pos);
-        bool gotRot = hmd.TryGetFeatureValue(CommonUsages.centerEyeRotation, out rot)
-            || hmd.TryGetFeatureValue(CommonUsages.deviceRotation, out rot);
-        if (gotPos) head.transform.localPosition = pos + Vector3.up * heightOffset;
-        if (gotRot) head.transform.localRotation = rot;
+        // Rotation can remain valid even when positional tracking is temporarily lost.
+        // Do not freeze the view based on application focus or a separate isTracked button.
+        InputTrackingState state = ApplyPose(head.transform, headPosition, headRotation, headTrackingState, heightOffset);
+        tracking = (state & InputTrackingState.Rotation) != 0;
+    }
+
+    public static InputTrackingState ApplyPose(Transform target, InputAction position, InputAction rotation,
+        InputAction trackingState, float offset)
+    {
+        if (trackingState == null || !trackingState.enabled || trackingState.controls.Count == 0)
+            return InputTrackingState.None;
+
+        InputTrackingState state = (InputTrackingState)trackingState.ReadValue<int>();
+        InputTrackingState applied = InputTrackingState.None;
+        if ((state & InputTrackingState.Position) != 0 && position.enabled && position.controls.Count > 0)
+        {
+            target.localPosition = position.ReadValue<Vector3>() + Vector3.up * offset;
+            applied |= InputTrackingState.Position;
+        }
+        if ((state & InputTrackingState.Rotation) != 0 && rotation.enabled && rotation.controls.Count > 0)
+        {
+            target.localRotation = rotation.ReadValue<Quaternion>();
+            applied |= InputTrackingState.Rotation;
+        }
+        return applied;
     }
 
     void OnEnable()
     {
+        actions.Enable();
         // Refresh the head pose just before drawing each frame.
         Application.onBeforeRender += UpdateHeadPose;
     }

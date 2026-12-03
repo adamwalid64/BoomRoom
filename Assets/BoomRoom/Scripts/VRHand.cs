@@ -1,7 +1,6 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.XR;
-using CommonUsages = UnityEngine.XR.CommonUsages;
 
 public class VRHand : MonoBehaviour
 {
@@ -12,7 +11,7 @@ public class VRHand : MonoBehaviour
     public Light flashlight;
     public LineRenderer pointer;
 
-    private InputAction position, rotation, tracked, trigger, grip, primary, secondary;
+    private InputAction position, rotation, trackingState, trigger, grip, primary, secondary;
     private GrabObject heldObject;
     private BombPart heldDial;
     private BombPart lastPoked;
@@ -20,15 +19,15 @@ public class VRHand : MonoBehaviour
     private float twist;
     private bool wasTracked;
 
-    void Start()
+    void Awake()
     {
-        position = VRPlayer.actions.FindAction(side + "Position");
-        rotation = VRPlayer.actions.FindAction(side + "Rotation");
-        tracked = VRPlayer.actions.FindAction(side + "Tracked");
-        trigger = VRPlayer.actions.FindAction(side + "Trigger");
-        grip = VRPlayer.actions.FindAction(side + "Grip");
-        primary = VRPlayer.actions.FindAction(side + "Primary");
-        secondary = VRPlayer.actions.FindAction(side + "Secondary");
+        position = VRPlayer.actions.FindAction(side + "Position", true);
+        rotation = VRPlayer.actions.FindAction(side + "Rotation", true);
+        trackingState = VRPlayer.actions.FindAction(side + "TrackingState", true);
+        trigger = VRPlayer.actions.FindAction(side + "Trigger", true);
+        grip = VRPlayer.actions.FindAction(side + "Grip", true);
+        primary = VRPlayer.actions.FindAction(side + "Primary", true);
+        secondary = VRPlayer.actions.FindAction(side + "Secondary", true);
     }
 
     void Update()
@@ -42,23 +41,13 @@ public class VRHand : MonoBehaviour
             return;
         }
 
-        bool handTracked = tracked.IsPressed() && player.tracking;
-        pointer.enabled = handTracked;
-        model.SetActive(handTracked);
-        if (!handTracked)
+        if (!UpdatePose())
         {
             Release();
             wasTracked = false;
             return;
         }
 
-        UnityEngine.XR.InputDevice device = InputDevices.GetDeviceAtXRNode(side == "Left" ? XRNode.LeftHand : XRNode.RightHand);
-        Vector3 pos;
-        Quaternion rot;
-        if (device.TryGetFeatureValue(CommonUsages.devicePosition, out pos))
-            transform.localPosition = pos + Vector3.up * player.heightOffset;
-        if (device.TryGetFeatureValue(CommonUsages.deviceRotation, out rot))
-            transform.localRotation = rot;
         Vector3 tip = transform.position + transform.forward * 0.15f;
         bool hitObject = Physics.Raycast(tip, transform.forward, out RaycastHit hit, 2.5f, Physics.DefaultRaycastLayers);
         pointer.SetPosition(0, tip);
@@ -133,6 +122,26 @@ public class VRHand : MonoBehaviour
         lastPoked = poked;
     }
 
+    bool UpdatePose()
+    {
+        // Each controller has its own tracking state; losing head tracking must not hide both tools.
+        InputTrackingState state = VRPlayer.ApplyPose(transform, position, rotation, trackingState, player.heightOffset);
+        InputTrackingState pose = InputTrackingState.Position | InputTrackingState.Rotation;
+        bool handTracked = (state & pose) == pose;
+        pointer.enabled = handTracked;
+        model.SetActive(handTracked);
+        return handTracked;
+    }
+
+    void BeforeRender()
+    {
+        if (!player.vrActive || !UpdatePose()) return;
+        Vector3 tip = transform.position + transform.forward * 0.15f;
+        bool hitObject = Physics.Raycast(tip, transform.forward, out RaycastHit hit, 2.5f, Physics.DefaultRaycastLayers);
+        pointer.SetPosition(0, tip);
+        pointer.SetPosition(1, hitObject ? hit.point : tip + transform.forward * 2.5f);
+    }
+
     BombPart FindButton(Vector3 tip)
     {
         Collider[] touches = Physics.OverlapSphere(tip, 0.025f, Physics.DefaultRaycastLayers);
@@ -158,8 +167,15 @@ public class VRHand : MonoBehaviour
         heldDial = null;
     }
 
+    void OnEnable()
+    {
+        Application.onBeforeRender += BeforeRender;
+    }
+
     void OnDisable()
     {
+        Application.onBeforeRender -= BeforeRender;
+        if (pointer != null) pointer.enabled = false;
         Release();
     }
 }
