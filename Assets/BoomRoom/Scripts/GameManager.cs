@@ -18,7 +18,7 @@ public class GameManager : MonoBehaviour
 
     public int correctWire = 1;
     public int correctDial = 5;
-    public int[] sequence = { 1, 3, 0, 2 };
+    public int[] sequence = { 1, 3, 0, 2 }; // B D A C
     public GameObject[] wireMiddles = new GameObject[4];
 
     public Text timerText;
@@ -41,7 +41,6 @@ public class GameManager : MonoBehaviour
 
     private bool[] cutWires = new bool[4];
     private int lastSecond;
-    private string buttonOrder = "Order: ";
     private Color lightColor;
     private float lightBrightness;
 
@@ -49,10 +48,6 @@ public class GameManager : MonoBehaviour
     {
         timeLeft = roundTime;
         lastSecond = Mathf.CeilToInt(timeLeft);
-        for (int i = 0; i < sequence.Length; i++)
-        {
-            buttonOrder += (char)('A' + sequence[i]) + " ";
-        }
         if (clubLight != null)
         {
             lightColor = clubLight.color;
@@ -66,6 +61,7 @@ public class GameManager : MonoBehaviour
 
     void Update()
     {
+        // club light flashes and gets more red with each strike
         if (clubLight != null && !finished)
         {
             clubLight.intensity = lightBrightness + Mathf.Sin(Time.time * 3f) * (0.2f + strikes * 0.2f);
@@ -76,9 +72,14 @@ public class GameManager : MonoBehaviour
             return;
         }
 
-        // Each strike makes the countdown a little faster.
+        // strikes make the timer go faster
         timeLeft -= Time.deltaTime * (1f + strikes * 0.25f);
-        timeLeft = Mathf.Max(0f, timeLeft);
+        if (timeLeft < 0)
+        {
+            timeLeft = 0;
+        }
+
+        // tick sound every second
         int second = Mathf.CeilToInt(timeLeft);
         if (second != lastSecond)
         {
@@ -195,7 +196,6 @@ public class GameManager : MonoBehaviour
         strikes++;
         messageText.text = "Wrong answer! The timer is faster now.";
         PlaySound(wrongSound);
-        RenderSettings.fogDensity += 0.01f;
         if (music != null) music.pitch += 0.05f;
         if (strikes >= 3)
         {
@@ -235,7 +235,7 @@ public class GameManager : MonoBehaviour
         timerText.text = (seconds / 60).ToString("00") + ":" + (seconds % 60).ToString("00");
         strikeText.text = "Strikes: " + strikes + " / 3";
         dialText.text = dialValue.ToString();
-        sequenceText.text = buttonOrder + "\nPressed: " + sequenceProgress + " / 4";
+        sequenceText.text = "Order: B D A C\nPressed: " + sequenceProgress + " / 4";
         dialPointer.localRotation = Quaternion.Euler(0f, 0f, -dialValue * 36f);
     }
 

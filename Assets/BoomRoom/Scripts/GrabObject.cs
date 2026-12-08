@@ -27,7 +27,7 @@ public class GrabObject : MonoBehaviour
     {
         if (!held) return;
         held = false;
-        // Return the manual to the table so it cannot get lost.
+        // put the manual back on the table
         transform.SetParent(homeParent);
         transform.localPosition = homePosition;
         transform.localRotation = homeRotation;

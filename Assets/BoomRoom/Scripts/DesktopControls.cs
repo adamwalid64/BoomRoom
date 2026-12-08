@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
+// Lets us test the game with mouse and keyboard when there is no headset.
 public class DesktopControls : MonoBehaviour
 {
     public VRPlayer player;
@@ -8,69 +9,93 @@ public class DesktopControls : MonoBehaviour
     public Light flashlight;
 
     private GrabObject heldObject;
-    private float pitch = 18f;
-    private float yaw;
+    private float lookUp = 18f;
+    private float lookSide = 0f;
 
     void Update()
     {
         if (player.vrActive)
         {
-            if (heldObject != null) heldObject.Drop();
-            heldObject = null;
             return;
         }
+
         Mouse mouse = Mouse.current;
         Keyboard keys = Keyboard.current;
-        if (mouse == null || keys == null) return;
-
-        if (keys.enterKey.wasPressedThisFrame) game.StartGame();
-        if (keys.rKey.wasPressedThisFrame && game.finished) game.RestartGame();
-        if (keys.fKey.wasPressedThisFrame) flashlight.enabled = !flashlight.enabled;
-        if (mouse.rightButton.isPressed)
+        if (mouse == null || keys == null)
         {
-            Vector2 movement = mouse.delta.ReadValue();
-            yaw += movement.x * 0.13f;
-            pitch = Mathf.Clamp(pitch - movement.y * 0.13f, -50f, 65f);
-            player.head.transform.localRotation = Quaternion.Euler(pitch, yaw, 0f);
+            return;
+        }
+        Transform cam = player.head.transform;
+
+        if (keys.enterKey.wasPressedThisFrame)
+        {
+            game.StartGame();
+        }
+        if (keys.rKey.wasPressedThisFrame && game.finished)
+        {
+            game.RestartGame();
+        }
+        if (keys.fKey.wasPressedThisFrame)
+        {
+            flashlight.enabled = !flashlight.enabled;
         }
 
-        Transform camera = player.head.transform;
-        player.leftHand.transform.SetPositionAndRotation(camera.TransformPoint(-0.4f, -0.33f, 0.45f), camera.rotation);
-        player.rightHand.transform.SetPositionAndRotation(camera.TransformPoint(0.45f, -0.34f, 0.5f), camera.rotation);
-        Ray ray = player.head.ScreenPointToRay(mouse.position.ReadValue());
-        bool hitObject = Physics.Raycast(ray, out RaycastHit hit, 4f, Physics.DefaultRaycastLayers);
-        Vector3 aimPoint = hitObject ? hit.point : ray.GetPoint(4f);
-        player.leftHand.transform.LookAt(aimPoint);
-
-        if (hitObject)
+        // hold right click to look around
+        if (mouse.rightButton.isPressed)
         {
+            Vector2 move = mouse.delta.ReadValue();
+            lookSide += move.x * 0.13f;
+            lookUp -= move.y * 0.13f;
+            lookUp = Mathf.Clamp(lookUp, -50f, 65f);
+            cam.localRotation = Quaternion.Euler(lookUp, lookSide, 0f);
+        }
+
+        // keep the tools in front of the camera
+        player.leftHand.transform.position = cam.position + cam.right * -0.4f + cam.up * -0.33f + cam.forward * 0.45f;
+        player.rightHand.transform.position = cam.position + cam.right * 0.45f + cam.up * -0.34f + cam.forward * 0.5f;
+        player.rightHand.transform.rotation = cam.rotation;
+
+        Ray ray = player.head.ScreenPointToRay(mouse.position.ReadValue());
+        RaycastHit hit;
+        if (Physics.Raycast(ray, out hit, 4f))
+        {
+            // point the flashlight at the mouse
+            player.leftHand.transform.LookAt(hit.point);
+
             BombPart part = hit.collider.GetComponentInParent<BombPart>();
-            if (part != null && mouse.leftButton.wasPressedThisFrame) part.Use();
+            if (part != null && mouse.leftButton.wasPressedThisFrame)
+            {
+                part.Use();
+            }
+
+            // scroll wheel turns the dial
             if (part != null && part.type == PartType.Dial)
             {
                 float scroll = mouse.scroll.ReadValue().y;
                 if (scroll > 0f) part.Turn(1);
                 if (scroll < 0f) part.Turn(-1);
             }
+
+            // hold E to pick up the manual
             if (keys.eKey.wasPressedThisFrame)
             {
                 GrabObject item = hit.collider.GetComponentInParent<GrabObject>();
-                if (item != null && !item.held)
+                if (item != null)
                 {
-                    item.Grab(camera);
+                    item.Grab(cam);
                     heldObject = item;
                 }
             }
         }
-        if (!keys.eKey.isPressed && heldObject != null)
+        else
+        {
+            player.leftHand.transform.LookAt(ray.GetPoint(4f));
+        }
+
+        if (keys.eKey.wasReleasedThisFrame && heldObject != null)
         {
             heldObject.Drop();
             heldObject = null;
         }
-    }
-
-    void OnDisable()
-    {
-        if (heldObject != null) heldObject.Drop();
     }
 }

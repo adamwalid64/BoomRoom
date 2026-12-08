@@ -2,18 +2,15 @@ using UnityEngine;
 
 public enum PartType { Wire, Button, Dial, Start, Restart }
 
+// Put this on anything on the bomb you can click or point at.
 public class BombPart : MonoBehaviour
 {
     public PartType type;
     public int number;
     public GameManager game;
-    private float lastUse = -1f;
 
     public void Use()
     {
-        // A trigger press and a poke can happen on the same frame.
-        if (Time.time - lastUse < 0.2f) return;
-        lastUse = Time.time;
         if (type == PartType.Wire)
         {
             game.CutWire(number);
