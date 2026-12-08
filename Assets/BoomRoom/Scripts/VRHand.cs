@@ -1,8 +1,7 @@
 using UnityEngine;
-using UnityEngine.InputSystem;
-using UnityEngine.XR;
-using CommonUsages = UnityEngine.XR.CommonUsages;
 
+// One of these on each hand object. Reads the Touch controllers with OVRInput.
+// Left hand: flashlight (X toggles it). Right hand: wire cutters (A starts, B restarts).
 public class VRHand : MonoBehaviour
 {
     public string side = "Left";
@@ -12,27 +11,34 @@ public class VRHand : MonoBehaviour
     public Light flashlight;
     public LineRenderer pointer;
 
-    private InputAction position, rotation, tracked, trigger, grip, primary, secondary;
+    private OVRInput.Controller controller;
+    private OVRInput.RawButton triggerButton, gripButton, primaryButton, secondaryButton;
     private GrabObject heldObject;
     private BombPart heldDial;
     private BombPart lastPoked;
     private Vector3 previousUp;
     private float twist;
     private bool wasTracked;
+    private float pulseEnd;
 
-    void Start()
+    void Awake()
     {
-        position = VRPlayer.actions.FindAction(side + "Position");
-        rotation = VRPlayer.actions.FindAction(side + "Rotation");
-        tracked = VRPlayer.actions.FindAction(side + "Tracked");
-        trigger = VRPlayer.actions.FindAction(side + "Trigger");
-        grip = VRPlayer.actions.FindAction(side + "Grip");
-        primary = VRPlayer.actions.FindAction(side + "Primary");
-        secondary = VRPlayer.actions.FindAction(side + "Secondary");
+        bool left = side == "Left";
+        controller = left ? OVRInput.Controller.LTouch : OVRInput.Controller.RTouch;
+        triggerButton = left ? OVRInput.RawButton.LIndexTrigger : OVRInput.RawButton.RIndexTrigger;
+        gripButton = left ? OVRInput.RawButton.LHandTrigger : OVRInput.RawButton.RHandTrigger;
+        primaryButton = left ? OVRInput.RawButton.X : OVRInput.RawButton.A;
+        secondaryButton = left ? OVRInput.RawButton.Y : OVRInput.RawButton.B;
     }
 
     void Update()
     {
+        if (pulseEnd > 0f && Time.time >= pulseEnd)
+        {
+            OVRInput.SetControllerVibration(0f, 0f, controller);
+            pulseEnd = 0f;
+        }
+
         if (!player.vrActive)
         {
             pointer.enabled = false;
@@ -42,23 +48,16 @@ public class VRHand : MonoBehaviour
             return;
         }
 
-        bool handTracked = tracked.IsPressed() && player.tracking;
-        pointer.enabled = handTracked;
-        model.SetActive(handTracked);
-        if (!handTracked)
+        bool connected = OVRInput.IsControllerConnected(controller);
+        pointer.enabled = connected;
+        model.SetActive(connected);
+        if (!connected)
         {
             Release();
             wasTracked = false;
             return;
         }
 
-        UnityEngine.XR.InputDevice device = InputDevices.GetDeviceAtXRNode(side == "Left" ? XRNode.LeftHand : XRNode.RightHand);
-        Vector3 pos;
-        Quaternion rot;
-        if (device.TryGetFeatureValue(CommonUsages.devicePosition, out pos))
-            transform.localPosition = pos + Vector3.up * player.heightOffset;
-        if (device.TryGetFeatureValue(CommonUsages.deviceRotation, out rot))
-            transform.localRotation = rot;
         Vector3 tip = transform.position + transform.forward * 0.15f;
         bool hitObject = Physics.Raycast(tip, transform.forward, out RaycastHit hit, 2.5f, Physics.DefaultRaycastLayers);
         pointer.SetPosition(0, tip);
@@ -74,17 +73,17 @@ public class VRHand : MonoBehaviour
             return;
         }
 
-        if (primary.WasPressedThisFrame())
+        if (OVRInput.GetDown(primaryButton))
         {
             if (side == "Left") flashlight.enabled = !flashlight.enabled;
             else game.StartGame();
         }
-        if (side == "Right" && secondary.WasPressedThisFrame() && game.finished)
+        if (side == "Right" && OVRInput.GetDown(secondaryButton) && game.finished)
         {
             game.RestartGame();
         }
 
-        if (grip.WasPressedThisFrame() && hitObject)
+        if (OVRInput.GetDown(gripButton) && hitObject)
         {
             GrabObject item = hit.collider.GetComponentInParent<GrabObject>();
             if (item != null && !item.held)
@@ -100,7 +99,7 @@ public class VRHand : MonoBehaviour
                 twist = 0f;
             }
         }
-        if (!grip.IsPressed()) Release();
+        if (!OVRInput.Get(gripButton)) Release();
         if (heldDial != null)
         {
             twist += Vector3.SignedAngle(previousUp, transform.up, transform.forward);
@@ -116,7 +115,7 @@ public class VRHand : MonoBehaviour
 
         if (heldObject == null && heldDial == null)
         {
-            if (trigger.WasPressedThisFrame() && part != null)
+            if (OVRInput.GetDown(triggerButton) && part != null)
             {
                 if (part.type != PartType.Wire || side == "Right")
                 {
@@ -133,6 +132,15 @@ public class VRHand : MonoBehaviour
         lastPoked = poked;
     }
 
+    void BeforeRender()
+    {
+        if (!player.vrActive || !OVRInput.IsControllerConnected(controller)) return;
+        Vector3 tip = transform.position + transform.forward * 0.15f;
+        bool hitObject = Physics.Raycast(tip, transform.forward, out RaycastHit hit, 2.5f, Physics.DefaultRaycastLayers);
+        pointer.SetPosition(0, tip);
+        pointer.SetPosition(1, hitObject ? hit.point : tip + transform.forward * 2.5f);
+    }
+
     BombPart FindButton(Vector3 tip)
     {
         Collider[] touches = Physics.OverlapSphere(tip, 0.025f, Physics.DefaultRaycastLayers);
@@ -146,9 +154,8 @@ public class VRHand : MonoBehaviour
 
     void Pulse()
     {
-        XRNode hand = side == "Left" ? XRNode.LeftHand : XRNode.RightHand;
-        UnityEngine.XR.InputDevice device = InputDevices.GetDeviceAtXRNode(hand);
-        if (device.isValid) device.SendHapticImpulse(0, 0.25f, 0.06f);
+        OVRInput.SetControllerVibration(1f, 0.4f, controller);
+        pulseEnd = Time.time + 0.06f;
     }
 
     void Release()
@@ -158,8 +165,16 @@ public class VRHand : MonoBehaviour
         heldDial = null;
     }
 
+    void OnEnable()
+    {
+        Application.onBeforeRender += BeforeRender;
+    }
+
     void OnDisable()
     {
+        Application.onBeforeRender -= BeforeRender;
+        if (pointer != null) pointer.enabled = false;
+        OVRInput.SetControllerVibration(0f, 0f, controller);
         Release();
     }
 }
