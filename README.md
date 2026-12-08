@@ -2,6 +2,8 @@
 
 VR bomb defusal game for CIS 442. You're in a nightclub and you have to defuse the bomb on the table before the timer runs out.
 
+Made by Jacob Bianco, Adam Walid and Larenz Quashie.
+
 ## How to open it
 
 - Unity 6000.5.10f1
