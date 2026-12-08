@@ -5,7 +5,6 @@ using UnityEngine;
 
 public enum PartType { Wire, Button, Dial, Start, Restart }
 
-// Put this on anything on the bomb you can click or point at
 public class BombPart : MonoBehaviour
 {
     public PartType type;

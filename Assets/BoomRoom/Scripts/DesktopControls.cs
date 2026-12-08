@@ -4,7 +4,6 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-// Lets us test the game with mouse and keyboard when there is no headset.
 public class DesktopControls : MonoBehaviour
 {
     public VRPlayer player;

@@ -6,7 +6,6 @@
 using UnityEngine;
 using UnityEngine.XR;
 
-// Goes on the Player object. The OVRCameraRig prefab is a child of Player.
 public class VRPlayer : MonoBehaviour
 {
     public Camera head;

@@ -4,7 +4,6 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-// Only shows the serial number when the flashlight is pointed at it.
 public class FlashlightClue : MonoBehaviour
 {
     public Light flashlight;

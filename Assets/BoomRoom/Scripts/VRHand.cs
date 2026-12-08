@@ -5,7 +5,6 @@
 // Jacob Bianco
 using UnityEngine;
 
-// Goes on each hand. Left hand has the flashlight, right hand has the wire cutters.
 public class VRHand : MonoBehaviour
 {
     public string side = "Left";

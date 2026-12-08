@@ -1,13 +1,9 @@
-# ---------------------------------------------
-# Unity .gitattributes
-# Place next to .gitignore in the Unity project root.
-# Commit this BEFORE adding any large assets.
-# ---------------------------------------------
+# git settings for our unity project
 
-# Normalize line endings for text files
+# line endings
 * text=auto
 
-# Code
+# code files
 *.cs       text diff=csharp
 *.shader   text
 *.cginc    text
@@ -17,7 +13,7 @@
 *.xml      text
 *.md       text
 
-# Unity YAML files: use Smart Merge (UnityYAMLMerge) and LF endings
+# unity files
 *.unity               merge=unityyamlmerge eol=lf
 *.prefab              merge=unityyamlmerge eol=lf
 *.asset               merge=unityyamlmerge eol=lf
@@ -44,11 +40,9 @@
 *.preset              merge=unityyamlmerge eol=lf
 *.lighting            merge=unityyamlmerge eol=lf
 
-# ---------------------------------------------
-# Git LFS: large binary assets
-# ---------------------------------------------
+# big files go in git lfs
 
-# Images / textures
+# images
 *.png   filter=lfs diff=lfs merge=lfs -text
 *.jpg   filter=lfs diff=lfs merge=lfs -text
 *.jpeg  filter=lfs diff=lfs merge=lfs -text
@@ -61,7 +55,7 @@
 *.exr   filter=lfs diff=lfs merge=lfs -text
 *.hdr   filter=lfs diff=lfs merge=lfs -text
 
-# 3D models
+# 3d models
 *.fbx    filter=lfs diff=lfs merge=lfs -text
 *.obj    filter=lfs diff=lfs merge=lfs -text
 *.blend  filter=lfs diff=lfs merge=lfs -text
@@ -71,7 +65,7 @@
 *.dae    filter=lfs diff=lfs merge=lfs -text
 *.3ds    filter=lfs diff=lfs merge=lfs -text
 
-# Audio
+# audio
 *.wav   filter=lfs diff=lfs merge=lfs -text
 *.mp3   filter=lfs diff=lfs merge=lfs -text
 *.ogg   filter=lfs diff=lfs merge=lfs -text
@@ -79,16 +73,16 @@
 *.aiff  filter=lfs diff=lfs merge=lfs -text
 *.flac  filter=lfs diff=lfs merge=lfs -text
 
-# Video
+# video
 *.mp4   filter=lfs diff=lfs merge=lfs -text
 *.mov   filter=lfs diff=lfs merge=lfs -text
 *.webm  filter=lfs diff=lfs merge=lfs -text
 
-# Fonts
+# fonts
 *.ttf   filter=lfs diff=lfs merge=lfs -text
 *.otf   filter=lfs diff=lfs merge=lfs -text
 
-# Native plugins / compiled binaries
+# plugins
 *.dll    filter=lfs diff=lfs merge=lfs -text
 *.so     filter=lfs diff=lfs merge=lfs -text
 *.a      filter=lfs diff=lfs merge=lfs -text
