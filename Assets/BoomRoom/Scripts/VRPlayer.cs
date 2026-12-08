@@ -1,8 +1,9 @@
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.InputSystem;
 using UnityEngine.XR;
 
+// Player rig for Meta Quest 2 using Meta's OVRCameraRig + OVRInput (same approach as the class labs).
+// Put this on the "Player" object and make the OVRCameraRig prefab a child of Player.
 [DefaultExecutionOrder(-100)]
 public class VRPlayer : MonoBehaviour
 {
@@ -11,40 +12,94 @@ public class VRPlayer : MonoBehaviour
     public VRHand rightHand;
     public GameObject desktopHelp;
     public bool vrActive;
-    public bool tracking;
+    public bool tracking = true;
     public float heightOffset;
-    public static InputActionAsset actions;
+
+    [Header("Meta XR rig")]
+    public OVRCameraRig rig;
+    public CharacterController controller;
+    public float walkSpeed = 1.5f;
+    public float snapTurnDegrees = 30f;
 
     private List<XRDisplaySubsystem> displays = new List<XRDisplaySubsystem>();
-    private List<XRInputSubsystem> inputs = new List<XRInputSubsystem>();
-    private InputAction headPosition;
-    private InputAction headRotation;
-    private InputAction headTrackingState;
     private float nextCheck;
+    private bool turnReady = true;
 
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    static void LoadControls()
+    void Start()
     {
-        // Load the bindings before OpenXR starts. Enable them when the rig wakes up.
-        actions = Resources.Load<InputActionAsset>("BoomRoomControls");
+        if (rig == null) rig = FindFirstObjectByType<OVRCameraRig>();
+
+        if (rig == null)
+        {
+            Debug.LogError("VRPlayer: no OVRCameraRig found. Add the OVRCameraRig prefab as a child of Player.");
+        }
+        else
+        {
+            // The rig's camera follows the headset on its own. Use it instead of the old camera.
+            Camera oldCamera = head;
+            Camera rigCamera = rig.centerEyeAnchor.GetComponentInChildren<Camera>();
+            if (rigCamera != null) head = rigCamera;
+            if (oldCamera != null && oldCamera != head) oldCamera.gameObject.SetActive(false);
+
+            // The hand anchors follow the Touch controllers, so the tools just ride on them.
+            AttachToAnchor(leftHand, rig.leftHandAnchor);
+            AttachToAnchor(rightHand, rig.rightHandAnchor);
+        }
+
+        // Same idea as the class playerMove script: make sure we have a CharacterController.
+        controller = GetComponent<CharacterController>();
+        if (controller == null)
+        {
+            controller = gameObject.AddComponent<CharacterController>();
+            controller.height = 1.8f;
+            controller.radius = 0.15f;
+            controller.center = new Vector3(0f, 0.9f, 0f);
+        }
+
+        CheckHeadset();
     }
 
-    void Awake()
+    void AttachToAnchor(VRHand hand, Transform anchor)
     {
-        headPosition = actions.FindAction("HeadPosition", true);
-        headRotation = actions.FindAction("HeadRotation", true);
-        headTrackingState = actions.FindAction("HeadTrackingState", true);
-        CheckHeadset();
+        if (hand == null || anchor == null) return;
+        hand.transform.SetParent(anchor, false);
+        hand.transform.localPosition = Vector3.zero;
+        hand.transform.localRotation = Quaternion.identity;
     }
 
     void Update()
     {
-        if (Time.unscaledTime >= nextCheck)
-        {
-            CheckHeadset();
-        }
+        if (Time.unscaledTime >= nextCheck) CheckHeadset();
 
-        UpdateHeadPose();
+        if (!vrActive || rig == null || head == null)
+        {
+            tracking = true;
+            return;
+        }
+        tracking = true;
+
+        // Left thumbstick walks (like the class joystick script), relative to where the head looks.
+        Vector2 stick = OVRInput.Get(OVRInput.RawAxis2D.LThumbstick, OVRInput.Controller.LTouch);
+        if (stick.sqrMagnitude < 0.04f) stick = Vector2.zero;
+        Vector3 forward = Vector3.ProjectOnPlane(head.transform.forward, Vector3.up).normalized;
+        Vector3 right = Vector3.ProjectOnPlane(head.transform.right, Vector3.up).normalized;
+        Vector3 move = (right * stick.x + forward * stick.y) * walkSpeed + Vector3.down * 2f;
+        controller.Move(move * Time.deltaTime);
+
+        // Right thumbstick left/right snap turns.
+        float turn = OVRInput.Get(OVRInput.RawAxis2D.RThumbstick, OVRInput.Controller.RTouch).x;
+        if (Mathf.Abs(turn) > 0.7f)
+        {
+            if (turnReady)
+            {
+                transform.Rotate(0f, Mathf.Sign(turn) * snapTurnDegrees, 0f);
+                turnReady = false;
+            }
+        }
+        else if (Mathf.Abs(turn) < 0.3f)
+        {
+            turnReady = true;
+        }
     }
 
     void CheckHeadset()
@@ -56,77 +111,7 @@ public class VRPlayer : MonoBehaviour
         {
             if (display.running) running = true;
         }
-
-        if (vrActive && !running)
-        {
-            head.transform.localPosition = new Vector3(0f, 1.65f, 0f);
-            head.transform.localRotation = Quaternion.Euler(18f, 0f, 0f);
-        }
         vrActive = running;
-        desktopHelp.SetActive(!vrActive);
-        if (!vrActive) return;
-
-        heightOffset = 1.65f;
-        SubsystemManager.GetSubsystems(inputs);
-        foreach (XRInputSubsystem input in inputs)
-        {
-            if (!input.running) continue;
-            // Floor mode places the headset at its measured height above the room floor.
-            if (input.GetTrackingOriginMode() != TrackingOriginModeFlags.Floor)
-            {
-                input.TrySetTrackingOriginMode(TrackingOriginModeFlags.Floor);
-            }
-            if (input.GetTrackingOriginMode() == TrackingOriginModeFlags.Floor)
-            {
-                heightOffset = 0f;
-            }
-        }
-    }
-
-    void UpdateHeadPose()
-    {
-        if (!vrActive)
-        {
-            tracking = true;
-            return;
-        }
-
-        // Rotation can remain valid even when positional tracking is temporarily lost.
-        // Do not freeze the view based on application focus or a separate isTracked button.
-        InputTrackingState state = ApplyPose(head.transform, headPosition, headRotation, headTrackingState, heightOffset);
-        tracking = (state & InputTrackingState.Rotation) != 0;
-    }
-
-    public static InputTrackingState ApplyPose(Transform target, InputAction position, InputAction rotation,
-        InputAction trackingState, float offset)
-    {
-        if (trackingState == null || !trackingState.enabled || trackingState.controls.Count == 0)
-            return InputTrackingState.None;
-
-        InputTrackingState state = (InputTrackingState)trackingState.ReadValue<int>();
-        InputTrackingState applied = InputTrackingState.None;
-        if ((state & InputTrackingState.Position) != 0 && position.enabled && position.controls.Count > 0)
-        {
-            target.localPosition = position.ReadValue<Vector3>() + Vector3.up * offset;
-            applied |= InputTrackingState.Position;
-        }
-        if ((state & InputTrackingState.Rotation) != 0 && rotation.enabled && rotation.controls.Count > 0)
-        {
-            target.localRotation = rotation.ReadValue<Quaternion>();
-            applied |= InputTrackingState.Rotation;
-        }
-        return applied;
-    }
-
-    void OnEnable()
-    {
-        actions.Enable();
-        // Refresh the head pose just before drawing each frame.
-        Application.onBeforeRender += UpdateHeadPose;
-    }
-
-    void OnDisable()
-    {
-        Application.onBeforeRender -= UpdateHeadPose;
+        if (desktopHelp != null) desktopHelp.SetActive(!vrActive);
     }
 }
