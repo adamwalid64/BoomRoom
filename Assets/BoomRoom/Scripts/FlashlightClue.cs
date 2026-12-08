@@ -1,3 +1,6 @@
+// shows the serial number on the serial plate 
+// only while the flashlight is pointed at it
+// Larenz Quashie
 using UnityEngine;
 using UnityEngine.UI;
 

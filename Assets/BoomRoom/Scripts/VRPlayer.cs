@@ -1,3 +1,8 @@
+// sets up the OVRCameraRig and attaches the 
+// tools to the controllers, and handles
+// walking with the left stick and snap 
+// turning with the right stick
+// Jacob Bianco
 using UnityEngine;
 using UnityEngine.XR;
 

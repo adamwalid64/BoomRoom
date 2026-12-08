@@ -1,3 +1,6 @@
+// mouse and keyboard controls so the game 
+// can be tested on a computer without a headset
+// Larenz Quashie
 using UnityEngine;
 using UnityEngine.InputSystem;
 

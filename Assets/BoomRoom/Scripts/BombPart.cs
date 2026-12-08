@@ -1,8 +1,11 @@
+// goes on every wire, button, the dial, and the start and 
+// restart buttons, and tells the GameManager which one was used
+// Jacob Bianco
 using UnityEngine;
 
 public enum PartType { Wire, Button, Dial, Start, Restart }
 
-// Put this on anything on the bomb you can click or point at.
+// Put this on anything on the bomb you can click or point at
 public class BombPart : MonoBehaviour
 {
     public PartType type;

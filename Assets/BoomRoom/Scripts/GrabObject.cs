@@ -1,3 +1,6 @@
+// lets you pick up the manual and puts 
+// it back on the table when you let go
+// Adam Walid
 using UnityEngine;
 
 public class GrabObject : MonoBehaviour

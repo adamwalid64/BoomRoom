@@ -1,3 +1,8 @@
+// reads each Quest controller for the laser 
+// pointer, trigger, grip, and buttons, 
+// so the left hand works the flashlight 
+// and the right hand cuts wires
+// Jacob Bianco
 using UnityEngine;
 
 // Goes on each hand. Left hand has the flashlight, right hand has the wire cutters.

@@ -1,3 +1,6 @@
+// runs the game, including the timer, strikes, 
+// checking puzzle answers, sounds, and winning or losing
+// Adam Walid
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
