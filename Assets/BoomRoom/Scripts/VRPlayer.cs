@@ -22,19 +22,26 @@ public class VRPlayer : MonoBehaviour
             rig = FindAnyObjectByType<OVRCameraRig>();
         }
 
-        // turn off the old camera and use the one on the rig
-        head.gameObject.SetActive(false);
-        head = rig.centerEyeAnchor.GetComponent<Camera>();
-
-        // put the tools on the controllers so they follow them
-        leftHand.transform.SetParent(rig.leftHandAnchor);
-        leftHand.transform.localPosition = Vector3.zero;
-        leftHand.transform.localRotation = Quaternion.identity;
-        rightHand.transform.SetParent(rig.rightHandAnchor);
-        rightHand.transform.localPosition = Vector3.zero;
-        rightHand.transform.localRotation = Quaternion.identity;
-
         CheckHeadset();
+        if (vrActive)
+        {
+            // turn off the desktop camera and use the one on the rig
+            head.gameObject.SetActive(false);
+            head = rig.centerEyeAnchor.GetComponent<Camera>();
+
+            // put the tools on the controllers so they follow them
+            leftHand.transform.SetParent(rig.leftHandAnchor);
+            leftHand.transform.localPosition = Vector3.zero;
+            leftHand.transform.localRotation = Quaternion.identity;
+            rightHand.transform.SetParent(rig.rightHandAnchor);
+            rightHand.transform.localPosition = Vector3.zero;
+            rightHand.transform.localRotation = Quaternion.identity;
+        }
+        else
+        {
+            // no headset, so turn off the VR rig and use the desktop camera
+            rig.gameObject.SetActive(false);
+        }
     }
 
     void Update()
