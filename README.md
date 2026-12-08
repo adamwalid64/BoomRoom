@@ -31,6 +31,8 @@ The project includes simple generated sound clips for the music, timer, and puzz
 
 Release grip or E to return the manual to the table. The desktop camera stays in one place.
 
+On Quest, use the controllers: the left tool is a flashlight and the right tool is a pair of cutters. Oculus Touch, Quest Touch Plus, and Quest Touch Pro controllers are supported. Bare-hand tracking is not implemented.
+
 ## Puzzles
 
 This version uses the same answers each round so it is easy to test and explain:
@@ -63,7 +65,7 @@ The scripts use direct references set in the Inspector. To change the round leng
 4. In **Project Settings > XR Plug-in Management**, check the Android OpenXR settings and run Project Validation.
 5. Build an APK, or use **Build and Run** with a developer-mode Quest connected.
 
-OpenXR, Oculus Touch, ARM64, and IL2CPP settings are already saved in the project. The input actions are in `Assets/BoomRoom/Resources/BoomRoomControls.inputactions`.
+OpenXR, the Quest controller profiles, ARM64, and IL2CPP settings are already saved in the project. The input actions are in `Assets/BoomRoom/Resources/BoomRoomControls.inputactions`. Head and controller poses use the Input System's position, rotation, and tracking-state actions, following [Unity's OpenXR input setup](https://docs.unity3d.com/Packages/com.unity.xr.openxr@1.17/manual/input.html). Each tool uses its own tracking state, and valid head rotation keeps updating if positional tracking is lost. Rebuild and install the APK after changing these scripts or bindings; an already-installed APK will still contain the old code.
 
 Generated APKs are kept locally in `Builds/Quest/` and are not committed. Use the steps above to build your own copy. The scene and gameplay checks passed using the installed Unity 6000.6 editor in a separate copy; the project's saved version is unchanged.
 
